@@ -1,4 +1,6 @@
 import React from "react";
+import { addDoc, collection } from "firebase/firestore";
+import { database } from "./firebase.js";
 
 export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
     const [nome, setNome] = React.useState("");
@@ -11,7 +13,7 @@ export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
         setErrore("");
     }
 
-    function salvaPaziente(evento) {
+    async function salvaPaziente(evento) {
         evento.preventDefault();
         const nomePulito = nome.trim();
         if (!nomePulito) {
@@ -20,8 +22,16 @@ export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
         }
 
         if (idInModifica === null) {
-            const nuovo = { id: crypto.randomUUID(), nome: nomePulito };
-            setPazienti(lista => [...lista, nuovo]);
+            try {
+                const documento = await addDoc(collection(database, "pazienti"), {
+                    nome: nomePulito,
+                });
+                setPazienti(lista => [...lista, { id: documento.id, nome: nomePulito }]);
+            } catch (errore) {
+                setErrore("Salvataggio su Firestore non riuscito.");
+                console.error(errore);
+                return;
+            }
         } else {
             setPazienti(lista => lista.map(paziente =>
                 paziente.id === idInModifica ? { ...paziente, nome: nomePulito } : paziente

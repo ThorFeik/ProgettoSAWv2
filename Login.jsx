@@ -3,6 +3,11 @@ import React from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "./firebase.js";
 
+/* manca da mettere la regola su Firestore per il login solo con gli account
+che hanno il permesso ma non mi carica la console, devo riprovare dopo */
+
+
+
 export function Login(){
 
 async function accedi(evento) {
