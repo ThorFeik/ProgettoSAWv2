@@ -1,21 +1,76 @@
 import React from "react";
-import { createRoot } from "react-dom/client";
 
-export function Pazienti(){
-    const [nome,setNome] = React.useState("temp");
+export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
+    const [nome, setNome] = React.useState("");
+    const [idInModifica, setIdInModifica] = React.useState(null);
+    const [errore, setErrore] = React.useState("");
 
-    const [pazienti,setPazienti] = React.useState(['Gianfranco', 'Giangigillo','SoloGian','GianPancrazio']);
+    function azzeraModulo() {
+        setNome("");
+        setIdInModifica(null);
+        setErrore("");
+    }
 
-    return <div>
-        <h2>Pazienti</h2>
-        <input type="text" id="nomepaziente" name="nomepaziente" placeholder="Nome Del Paziente" value={nome} onChange={evento => setNome(evento.target.value)}/>
-        <p>{nome}</p>
-        <button onClick={() => {setPazienti(lista => [...lista,nome]); setNome("")}}>Aggiungi</button>
-        <ul>
-            {pazienti.map(nome => <li key={nome}>{nome}</li>)}
-        </ul>
-    
-    
-    
-    </div>
+    function salvaPaziente(evento) {
+        evento.preventDefault();
+        const nomePulito = nome.trim();
+        if (!nomePulito) {
+            setErrore("Inserisci il nome del paziente.");
+            return;
+        }
+
+        if (idInModifica === null) {
+            const nuovo = { id: crypto.randomUUID(), nome: nomePulito };
+            setPazienti(lista => [...lista, nuovo]);
+        } else {
+            setPazienti(lista => lista.map(paziente =>
+                paziente.id === idInModifica ? { ...paziente, nome: nomePulito } : paziente
+            ));
+        }
+        azzeraModulo();
+    }
+
+    function eliminaPaziente(id) {
+        if (appuntamenti.some(appuntamento => appuntamento.pazienteId === id)) {
+            setErrore("Elimina o riassegna prima gli appuntamenti di questo paziente.");
+            return;
+        }
+
+        setPazienti(lista => lista.filter(paziente => paziente.id !== id));
+        setErrore("");
+        if (idInModifica === id) azzeraModulo();
+    }
+
+    return (
+        <section className="scheda">
+            <h2>Pazienti</h2>
+            <form className="modulo" onSubmit={salvaPaziente}>
+                <label>
+                    Nome del paziente
+                    <input required value={nome}
+                        onChange={evento => setNome(evento.target.value)} />
+                </label>
+                <button type="submit">{idInModifica ? "Salva modifica" : "Aggiungi"}</button>
+                {idInModifica && <button type="button" onClick={azzeraModulo}>Annulla</button>}
+            </form>
+            {errore && <p className="errore" role="alert">{errore}</p>}
+            {pazienti.length === 0 && <p>Nessun paziente inserito.</p>}
+            <ul className="elenco">
+                {pazienti.map(paziente => (
+                    <li key={paziente.id}>
+                        <span>{paziente.nome}</span>
+                        <div className="azioni">
+                            <button type="button" onClick={() => {
+                                setIdInModifica(paziente.id);
+                                setNome(paziente.nome);
+                                setErrore("");
+                            }}>Modifica</button>
+                            <button type="button"
+                                onClick={() => eliminaPaziente(paziente.id)}>Elimina</button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
 }
