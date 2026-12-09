@@ -32,7 +32,7 @@ function disconnetti(email){
 
 return(
     <div>
-    <form onSubmit={accedi}>
+    <form className="login" onSubmit={accedi}>
         <input name="email" type="email"></input>
         <input name="password" type="password"></input>
         <button>submit</button>

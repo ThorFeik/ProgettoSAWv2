@@ -33,10 +33,12 @@ function App() {
 
     if (!utente) {
         return (
-            <main className="gestionale">
-                <h1>Studio Dentistico</h1>
+            <div className="gestionale centra-login">
+            <main className="gestionale schermata-login">
+                <h1 classname="gestionale h1-login">Studio Dentistico</h1>
                 <Login />
             </main>
+            </div>
         );
     }
 
