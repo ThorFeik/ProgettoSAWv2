@@ -35,7 +35,7 @@ function App() {
         return (
             <div className="gestionale centra-login">
             <main className="gestionale schermata-login">
-                <h1 classname="gestionale h1-login">Studio Dentistico</h1>
+                <h1 className="gestionale h1-login">Studio Dentistico</h1>
                 <Login />
             </main>
             </div>

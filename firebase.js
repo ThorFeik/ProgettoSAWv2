@@ -7,15 +7,16 @@ import { getAuth } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyD-57Btto2lc7V3ul-L1r6CuL8i1dOTNk4",
-  authDomain: "sawprogettov2.firebaseapp.com",
-  projectId: "sawprogettov2",
-  storageBucket: "sawprogettov2.firebasestorage.app",
-  messagingSenderId: "842458232374",
-  appId: "1:842458232374:web:1856cb221060722b990a97"
+  apiKey: import.meta.env.VITE_FirebaseApiKey,
+  authDomain: import.meta.env.VITE_FirebaseAuthDomain,
+  projectId: import.meta.env.VITE_FirebaseProjectId,
+  storageBucket: import.meta.env.VITE_FirebaseStorageBucket,
+  messagingSenderId: import.meta.env.VITE_FirebaseMessagingSenderId,
+  appId: import.meta.env.VITE_FirebaseAppId
 };
 
 // Initialize Firebase
+console.log("Chiave caricata:", Boolean(firebaseConfig.apiKey));
 const app = initializeApp(firebaseConfig);
 export const database = getFirestore(app);
 export const auth = getAuth(app);
