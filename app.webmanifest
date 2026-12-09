@@ -1,0 +1,19 @@
+{
+    "name": "Studio Dentistico",
+    "short_name": "Studio Dentistico",
+    "display" : "standalone",
+    "start_url" : "/",
+    "scope" : "/",
+    "icons": [
+        {
+            "src": "sources/iconv2-192.png",
+            "sizes": "192x192",
+            "type":"image/png"
+        },
+        {
+            "src": "sources/iconv2-512.png",
+            "sizes": "512x512",
+            "type":"image/png"
+        }
+    ]
+}

@@ -34,10 +34,10 @@ function App() {
     if (!utente) {
         return (
             <div className="gestionale centra-login">
-            <main className="gestionale schermata-login">
-                <h1 className="gestionale h1-login">Studio Dentistico</h1>
-                <Login />
-            </main>
+                <main className="gestionale schermata-login">
+                    <h1 className="gestionale h1-login">Studio Dentistico</h1>
+                    <Login />
+                </main>
             </div>
         );
     }
@@ -46,10 +46,10 @@ function App() {
     if (schermata === "pazienti") {
         pagina = <Pazienti pazienti={pazienti} setPazienti={setPazienti}
             appuntamenti={appuntamenti} />;
-    } else if((schermata === "appuntamenti")) {
+    } else if ((schermata === "appuntamenti")) {
         pagina = <Appuntamenti pazienti={pazienti} appuntamenti={appuntamenti}
             setAppuntamenti={setAppuntamenti} />;
-    } else if(schermata === "login"){
+    } else if (schermata === "login") {
         pagina = <Login></Login>
 
     }
@@ -75,9 +75,13 @@ function Menu({ schermata, setSchermata }) {
                 onClick={() => setSchermata("login")}>Login</button>
             <button type="button" onClick={() => signOut(auth)}>Esci</button>
         </nav>
-        
+
     );
 }
 
 const root = createRoot(document.getElementById("root"));
 root.render(<App />);
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js")
+        .catch(errore => console.error("Registrazione del service worker fallita:", errore));
+}
