@@ -2,6 +2,10 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Pazienti } from "./Pazienti.jsx";
 import { Appuntamenti } from "./Appuntamenti.jsx";
+import { Login } from "./Login.jsx"
+import { auth } from "./firebase.js";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+
 
 function App() {
     const [schermata, setSchermata] = React.useState("pazienti");
@@ -20,6 +24,22 @@ function App() {
         localStorage.setItem("saw-appuntamenti", JSON.stringify(appuntamenti));
     }, [appuntamenti]);
 
+    const [utente, setUtente] = React.useState(null);
+
+    React.useEffect(() => {
+        const annullaAscolto = onAuthStateChanged(auth, setUtente);
+        return annullaAscolto;
+    }, []);
+
+    if (!utente) {
+        return (
+            <main className="gestionale">
+                <h1>Studio Dentistico</h1>
+                <Login />
+            </main>
+        );
+    }
+
     let pagina;
     if (schermata === "pazienti") {
         pagina = <Pazienti pazienti={pazienti} setPazienti={setPazienti}
@@ -27,13 +47,15 @@ function App() {
     } else if((schermata === "appuntamenti")) {
         pagina = <Appuntamenti pazienti={pazienti} appuntamenti={appuntamenti}
             setAppuntamenti={setAppuntamenti} />;
-    } else {
-        
+    } else if(schermata === "login"){
+        pagina = <Login></Login>
+
     }
 
     return (
         <main className="gestionale">
             <h1>Studio Dentistico</h1>
+            {utente?.email}
             <Menu schermata={schermata} setSchermata={setSchermata} />
             {pagina}
         </main>
@@ -47,7 +69,11 @@ function Menu({ schermata, setSchermata }) {
                 onClick={() => setSchermata("pazienti")}>Pazienti</button>
             <button type="button" aria-pressed={schermata === "appuntamenti"}
                 onClick={() => setSchermata("appuntamenti")}>Appuntamenti</button>
+            <button type="button" aria-pressed={schermata === "login"}
+                onClick={() => setSchermata("login")}>Login</button>
+            <button type="button" onClick={() => signOut(auth)}>Esci</button>
         </nav>
+        
     );
 }
 
