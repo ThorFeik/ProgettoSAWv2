@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Pazienti } from "./Pazienti.jsx";
 import { Appuntamenti } from "./Appuntamenti.jsx";
 import { Login } from "./Login.jsx"
-import { auth } from "./firebase.js";
+import { collection, onSnapshot } from "firebase/firestore";
+import { auth, database } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 
 
@@ -16,15 +17,43 @@ function App() {
         JSON.parse(localStorage.getItem("saw-appuntamenti") ?? "[]")
     );
 
-    React.useEffect(() => {
-        localStorage.setItem("saw-pazienti", JSON.stringify(pazienti));
-    }, [pazienti]);
-
-    React.useEffect(() => {
-        localStorage.setItem("saw-appuntamenti", JSON.stringify(appuntamenti));
-    }, [appuntamenti]);
-
     const [utente, setUtente] = React.useState(null);
+
+    React.useEffect(() => {
+        if (!utente) {
+            setPazienti([]);
+            return;
+        }
+
+        return onSnapshot(
+            collection(database, "pazienti"),
+            (risultato) => {
+                setPazienti(risultato.docs.map(documento => ({
+                    id: documento.id,
+                    nome: documento.data().nome,
+                })));
+            },
+            (errore) => console.error("Lettura pazienti fallita:", errore)
+        );
+    }, [utente]);
+
+    React.useEffect(() => {
+        if (!utente) {
+            setAppuntamenti([]);
+            return;
+        }
+
+        return onSnapshot(
+            collection(database, "appuntamenti"),
+            (risultato) => {
+                setAppuntamenti(risultato.docs.map(documento => ({
+                    ...documento.data(),
+                    id: documento.id,
+                })));
+            },
+            (errore) => console.error("Lettura appuntamenti fallita:", errore)
+        );
+    }, [utente]);
 
     React.useEffect(() => {
         const annullaAscolto = onAuthStateChanged(auth, setUtente);
@@ -47,8 +76,7 @@ function App() {
         pagina = <Pazienti pazienti={pazienti} setPazienti={setPazienti}
             appuntamenti={appuntamenti} />;
     } else if ((schermata === "appuntamenti")) {
-        pagina = <Appuntamenti pazienti={pazienti} appuntamenti={appuntamenti}
-            setAppuntamenti={setAppuntamenti} />;
+        pagina = <Appuntamenti pazienti={pazienti} appuntamenti={appuntamenti} />;
     } else if (schermata === "login") {
         pagina = <Login></Login>
 

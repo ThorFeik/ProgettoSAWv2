@@ -1,5 +1,5 @@
 import React from "react";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { database } from "./firebase.js";
 
 export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
@@ -26,27 +26,39 @@ export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
                 const documento = await addDoc(collection(database, "pazienti"), {
                     nome: nomePulito,
                 });
-                setPazienti(lista => [...lista, { id: documento.id, nome: nomePulito }]);
             } catch (errore) {
                 setErrore("Salvataggio su Firestore non riuscito.");
                 console.error(errore);
                 return;
             }
         } else {
-            setPazienti(lista => lista.map(paziente =>
-                paziente.id === idInModifica ? { ...paziente, nome: nomePulito } : paziente
-            ));
+            try {
+                await updateDoc(doc(database, "pazienti", idInModifica), {
+                    nome: nomePulito,
+                });
+            } catch (errore) {
+                setErrore("Modifica su Firestore non riuscita.");
+                console.error(errore);
+                return;
+            }
+            ;
         }
         azzeraModulo();
     }
 
-    function eliminaPaziente(id) {
+    async function eliminaPaziente(id) {
         if (appuntamenti.some(appuntamento => appuntamento.pazienteId === id)) {
             setErrore("Elimina o riassegna prima gli appuntamenti di questo paziente.");
             return;
         }
 
-        setPazienti(lista => lista.filter(paziente => paziente.id !== id));
+        try {
+            await deleteDoc(doc(database, "pazienti", id));
+        } catch (errore) {
+            setErrore("Eliminazione su Firestore non riuscita.");
+            console.error(errore);
+            return;
+        }
         setErrore("");
         if (idInModifica === id) azzeraModulo();
     }
