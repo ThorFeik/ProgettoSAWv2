@@ -2,6 +2,21 @@ import React from "react";
 import { addDoc, collection, deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { database } from "./firebase.js";
 
+function nomeValido(valore) {
+    return /^\p{L}[\p{L}\p{M}]*(?:[ '’-]\p{L}[\p{L}\p{M}]*)*$/u.test(valore);
+}
+
+
+// porto il telefono in uno standard prima per controllare anche che non si ripeta
+function normalizzaTelefono(valore) {
+    return valore.replace(/[ ().-]/g, "");
+}
+
+function telefonoValido(valore) {
+    return /^\+?\d{7,15}$/.test(normalizzaTelefono(valore));
+}
+// per email non uso check, tanto il campo type=email già chiede una forma specifica del testo
+
 export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
     const [nome, setNome] = React.useState("");
     const [cognome, setCognome] = React.useState("");
@@ -33,6 +48,35 @@ export function Pazienti({ pazienti, setPazienti, appuntamenti }) {
 
         if (!dati.nome || !dati.cognome || !dati.email || !dati.telefono) {
             setErrore("Inserisci tutti i campi del paziente.");
+            return;
+        }
+
+        if (!nomeValido(dati.nome) || !nomeValido(dati.cognome)) {
+            setErrore("Inserisci un nome e un cognome validi.");
+            return;
+        }
+
+        if (!telefonoValido(dati.telefono)) {
+            setErrore("Inserisci un numero di telefono valido.");
+            return;
+        }
+
+        const emailDaSalvare = dati.email.toLowerCase();
+        const telefonoDaSalvare = normalizzaTelefono(dati.telefono);
+
+        if (pazienti.some(paziente =>
+            paziente.id !== idInModifica &&
+            paziente.email.trim().toLowerCase() === emailDaSalvare
+        )) {
+            setErrore("Questa email è già associata a un altro paziente.");
+            return;
+        }
+
+        if (pazienti.some(paziente =>
+            paziente.id !== idInModifica &&
+            normalizzaTelefono(paziente.telefono) === telefonoDaSalvare
+        )) {
+            setErrore("Questo numero di telefono è già associato a un altro paziente.");
             return;
         }
 

@@ -180,8 +180,10 @@ function App() {
 
     return (
         <main className="gestionale">
-            <h1>Studio Dentistico</h1>
-            {utente?.email}
+            <header className="intestazionegestionale">
+                <h1>Studio Dentistico</h1>
+                <span className="accountattivo">{utente.email}</span>
+            </header>
             <Menu schermata={schermata} setSchermata={setSchermata}
                 attivaNotifiche={attivaNotifiche} />
             {statoPush && <p role="status">{statoPush}</p>}
