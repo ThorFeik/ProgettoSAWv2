@@ -29,8 +29,8 @@ function App() {
             collection(database, "pazienti"),
             (risultato) => {
                 setPazienti(risultato.docs.map(documento => ({
+                    ...documento.data(),
                     id: documento.id,
-                    nome: documento.data().nome,
                 })));
             },
             (errore) => console.error("Lettura pazienti fallita:", errore)
