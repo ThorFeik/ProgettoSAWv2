@@ -9,6 +9,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 
 
 function App() {
+    const [statoPush, setStatoPush] = React.useState("");
     const [schermata, setSchermata] = React.useState("pazienti");
     const [pazienti, setPazienti] = React.useState(() =>
         JSON.parse(localStorage.getItem("saw-pazienti") ?? "[]")
@@ -60,6 +61,53 @@ function App() {
         return annullaAscolto;
     }, []);
 
+    async function attivaNotifiche() {
+        const chiavePubblica = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+        if (!chiavePubblica) {
+            setStatoPush("Configura VITE_VAPID_PUBLIC_KEY nel file .env.");
+            return;
+        }
+
+        if (!navigator.serviceWorker || !window.PushManager || !window.Notification) {
+            setStatoPush("Questo browser non supporta le notifiche push.");
+            return;
+        }
+
+        try {
+            const permesso = await Notification.requestPermission();
+            if (permesso !== "granted") {
+                setStatoPush("Consenti le notifiche nelle impostazioni del browser.");
+                return;
+            }
+
+            const registrazione = await navigator.serviceWorker.getRegistration();
+            if (!registrazione?.active) {
+                setStatoPush("Ricarica la pagina per attivare il service worker.");
+                return;
+            }
+
+            const iscrizioneEsistente = await registrazione.pushManager.getSubscription();
+            const iscrizione = iscrizioneEsistente ?? await registrazione.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: chiavePubblica,
+            });
+
+            const file = new Blob([JSON.stringify(iscrizione.toJSON(), null, 2)], {
+                type: "application/json",
+            });
+            const url = URL.createObjectURL(file);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "iscrizione-push.json";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setStatoPush("Notifiche attive. Salva iscrizione-push.json accanto a package.json.");
+        } catch (errore) {
+            console.error("Iscrizione alle notifiche fallita:", errore);
+            setStatoPush("Iscrizione fallita. Controlla la console del browser.");
+        }
+    }
+
     if (!utente) {
         return (
             <div className="gestionale centra-login">
@@ -86,13 +134,15 @@ function App() {
         <main className="gestionale">
             <h1>Studio Dentistico</h1>
             {utente?.email}
-            <Menu schermata={schermata} setSchermata={setSchermata} />
+            <Menu schermata={schermata} setSchermata={setSchermata}
+                attivaNotifiche={attivaNotifiche} />
+            {statoPush && <p role="status">{statoPush}</p>}
             {pagina}
         </main>
     );
 }
 
-function Menu({ schermata, setSchermata }) {
+function Menu({ schermata, setSchermata, attivaNotifiche }) {
     return (
         <nav className="menu" aria-label="Sezioni del gestionale">
             <button type="button" aria-pressed={schermata === "pazienti"}
@@ -102,6 +152,7 @@ function Menu({ schermata, setSchermata }) {
             <button type="button" aria-pressed={schermata === "login"}
                 onClick={() => setSchermata("login")}>Login</button>
             <button type="button" onClick={() => signOut(auth)}>Esci</button>
+            <button type="button" onClick={attivaNotifiche}>Attiva notifiche</button>
         </nav>
 
     );

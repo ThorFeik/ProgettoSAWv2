@@ -14,3 +14,10 @@ self.addEventListener("fetch", evento => {
         );
     }
 });
+
+self.addEventListener("push", evento => {
+    const messaggio = evento.data?.text() || "Notifica di prova del gestionale.";
+    evento.waitUntil(
+        self.registration.showNotification("Studio Dentistico", { body: messaggio })
+    );
+});
