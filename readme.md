@@ -9,6 +9,7 @@ Gestionale web per uno studio dentistico, sviluppato per l’esame di Sviluppo d
 - Accesso con email e password.
 - Inserimento, modifica ed eliminazione dei pazienti. Ogni scheda contiene nome, cognome, email, telefono e note facoltative.
 -Controlli sull'inserimento dei dati dei pazienti, anche sulla duplicazione dei pazienti tramite controllo su mail e telefoni già presenti
+- Per quanto riguarda gli appuntamente non è possibile metterne due allo stesso esatto momento
 - Agenda giornaliera con inserimento, modifica ed eliminazione degli appuntamenti, ciascuno associato a un paziente.
 - PWA installabile con una pagina offline per consultare, in sola lettura, l’ultima copia dell’agenda salvata nel browser.
 - Notifica push di prova inviata tramite uno script Node.js.

@@ -31,6 +31,17 @@ export function Appuntamenti({ pazienti, appuntamenti }) {
 
         const dati = { giorno, ora, pazienteId };
 
+        const orarioOccupato = appuntamenti.some(voce =>
+            voce.id !== idInModifica &&
+            voce.giorno === dati.giorno &&
+            voce.ora === dati.ora
+        );
+
+        if (orarioOccupato) {
+            setErrore("C’è già un appuntamento in questo giorno e a quest’ora.");
+            return;
+        }
+
         try {
             if (idInModifica === null) {
                 await addDoc(collection(database, "appuntamenti"), dati);
