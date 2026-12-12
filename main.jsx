@@ -47,17 +47,39 @@ function App() {
         return onSnapshot(
             collection(database, "appuntamenti"),
             (risultato) => {
-                setAppuntamenti(risultato.docs.map(documento => ({
+                const elenco = risultato.docs.map(documento => ({
                     ...documento.data(),
                     id: documento.id,
-                })));
+                }));
+                setAppuntamenti(elenco);
+
+                if (!risultato.metadata.fromCache && !risultato.metadata.hasPendingWrites) {
+                    try {
+                        localStorage.setItem("saw-agenda-offline", JSON.stringify({
+                            aggiornataIl: new Date().toISOString(),
+                            appuntamenti: elenco.map(({ giorno, ora }) => ({ giorno, ora })),
+                        }));
+                    } catch (errore) {
+                        console.warn("Copia offline non salvata:", errore);
+                    }
+                }
             },
-            (errore) => console.error("Lettura appuntamenti fallita:", errore)
+            (errore) => console.error("Lettura appuntamenti fallita:", errore),
+            { includeMetadataChanges: true }
         );
     }, [utente]);
 
     React.useEffect(() => {
-        const annullaAscolto = onAuthStateChanged(auth, setUtente);
+        const annullaAscolto = onAuthStateChanged(auth, account => {
+            if (!account) {
+                try {
+                    localStorage.removeItem("saw-agenda-offline");
+                } catch (errore) {
+                    console.warn("Copia offline non rimossa:", errore);
+                }
+            }
+            setUtente(account);
+        });
         return annullaAscolto;
     }, []);
 

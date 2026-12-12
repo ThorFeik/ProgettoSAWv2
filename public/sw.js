@@ -1,16 +1,16 @@
-const nomeCache = "gestionale-offline-v1";
+const nomeCache = "gestionale-offline-v2";
 
 self.addEventListener("install", evento => {
     console.log('Installing....')
     evento.waitUntil(
-        caches.open(nomeCache).then(cache => cache.add("/offline.html"))
+        caches.open(nomeCache).then(cache => cache.add(new Request("/offline.html", { cache: "reload" })))
     );
 });
 
 self.addEventListener("fetch", evento => {
     if (evento.request.mode === "navigate") {
         evento.respondWith(
-            fetch(evento.request).catch(() => caches.match("/offline.html"))
+            fetch(evento.request).catch(() => caches.match("/offline.html", { cacheName: nomeCache }))
         );
     }
 });
