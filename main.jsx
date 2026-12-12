@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Pazienti } from "./Pazienti.jsx";
 import { Appuntamenti } from "./Appuntamenti.jsx";
-import { Login } from "./Login.jsx"
+import { Login } from "./Login.jsx";
 import { collection, onSnapshot } from "firebase/firestore";
 import { auth, database } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -11,41 +11,70 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 function App() {
     const [statoPush, setStatoPush] = React.useState("");
     const [schermata, setSchermata] = React.useState("pazienti");
-    const [pazienti, setPazienti] = React.useState(() =>
-        JSON.parse(localStorage.getItem("saw-pazienti") ?? "[]")
-    );
-    const [appuntamenti, setAppuntamenti] = React.useState(() =>
-        JSON.parse(localStorage.getItem("saw-appuntamenti") ?? "[]")
-    );
+    const [pazienti, setPazienti] = React.useState([]);
+    const [appuntamenti, setAppuntamenti] = React.useState([]);
 
     const [utente, setUtente] = React.useState(null);
 
     React.useEffect(() => {
         if (!utente) {
             setPazienti([]);
-            return;
-        }
-
-        return onSnapshot(
-            collection(database, "pazienti"),
-            (risultato) => {
-                setPazienti(risultato.docs.map(documento => ({
-                    ...documento.data(),
-                    id: documento.id,
-                })));
-            },
-            (errore) => console.error("Lettura pazienti fallita:", errore)
-        );
-    }, [utente]);
-
-    React.useEffect(() => {
-        if (!utente) {
             setAppuntamenti([]);
             return;
         }
 
-        return onSnapshot(
+        let pazientiConfermati;
+        let appuntamentiConfermati;
+
+        function salvaAgendaOffline() {
+            if (!pazientiConfermati || !appuntamentiConfermati) {
+                return;
+            }
+
+            const agenda = appuntamentiConfermati.map(appuntamento => {
+                const paziente = pazientiConfermati.find(
+                    persona => persona.id === appuntamento.pazienteId
+                );
+
+                return {
+                    giorno: appuntamento.giorno,
+                    ora: appuntamento.ora,
+                    nome: paziente?.nome ?? "",
+                    cognome: paziente?.cognome ?? "",
+                };
+            });
+
+            try {
+                localStorage.setItem("saw-agenda-offline", JSON.stringify({
+                    aggiornataIl: new Date().toISOString(),
+                    appuntamenti: agenda,
+                }));
+            } catch (errore) {
+                console.warn("Copia offline non salvata:", errore);
+            }
+        }
+
+        const annullaPazienti = onSnapshot(
+            collection(database, "pazienti"),
+            { includeMetadataChanges: true },
+            (risultato) => {
+                const elenco = risultato.docs.map(documento => ({
+                    ...documento.data(),
+                    id: documento.id,
+                }));
+                setPazienti(elenco);
+
+                if (!risultato.metadata.fromCache && !risultato.metadata.hasPendingWrites) {
+                    pazientiConfermati = elenco;
+                    salvaAgendaOffline();
+                }
+            },
+            (errore) => console.error("Lettura pazienti fallita:", errore)
+        );
+
+        const annullaAppuntamenti = onSnapshot(
             collection(database, "appuntamenti"),
+            { includeMetadataChanges: true },
             (risultato) => {
                 const elenco = risultato.docs.map(documento => ({
                     ...documento.data(),
@@ -54,19 +83,17 @@ function App() {
                 setAppuntamenti(elenco);
 
                 if (!risultato.metadata.fromCache && !risultato.metadata.hasPendingWrites) {
-                    try {
-                        localStorage.setItem("saw-agenda-offline", JSON.stringify({
-                            aggiornataIl: new Date().toISOString(),
-                            appuntamenti: elenco.map(({ giorno, ora }) => ({ giorno, ora })),
-                        }));
-                    } catch (errore) {
-                        console.warn("Copia offline non salvata:", errore);
-                    }
+                    appuntamentiConfermati = elenco;
+                    salvaAgendaOffline();
                 }
             },
-            (errore) => console.error("Lettura appuntamenti fallita:", errore),
-            { includeMetadataChanges: true }
+            (errore) => console.error("Lettura appuntamenti fallita:", errore)
         );
+
+        return () => {
+            annullaPazienti();
+            annullaAppuntamenti();
+        };
     }, [utente]);
 
     React.useEffect(() => {
@@ -145,11 +172,10 @@ function App() {
     if (schermata === "pazienti") {
         pagina = <Pazienti pazienti={pazienti} setPazienti={setPazienti}
             appuntamenti={appuntamenti} />;
-    } else if ((schermata === "appuntamenti")) {
+    } else if (schermata === "appuntamenti") {
         pagina = <Appuntamenti pazienti={pazienti} appuntamenti={appuntamenti} />;
     } else if (schermata === "login") {
-        pagina = <Login></Login>
-
+        pagina = <Login />;
     }
 
     return (
@@ -171,17 +197,17 @@ function Menu({ schermata, setSchermata, attivaNotifiche }) {
                 onClick={() => setSchermata("pazienti")}>Pazienti</button>
             <button type="button" aria-pressed={schermata === "appuntamenti"}
                 onClick={() => setSchermata("appuntamenti")}>Appuntamenti</button>
-            <button type="button" aria-pressed={schermata === "login"}
-                onClick={() => setSchermata("login")}>Login</button>
-            <button type="button" onClick={() => signOut(auth)}>Esci</button>
-            <button type="button" onClick={attivaNotifiche}>Attiva notifiche</button>
+            <div className="menu-azioni">
+                <button type="button" onClick={attivaNotifiche}>Attiva notifiche</button>
+                <button type="button" onClick={() => signOut(auth)}>Esci</button>
+            </div>
         </nav>
-
     );
 }
 
 const root = createRoot(document.getElementById("root"));
 root.render(<App />);
+
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js")
         .catch(errore => console.error("Registrazione del service worker fallita:", errore));

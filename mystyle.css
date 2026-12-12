@@ -23,6 +23,8 @@ button:disabled { opacity: .55; cursor: default; }
 .elenco { list-style: none; padding: 0; }
 .elenco li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem 0; border-top: 1px solid var(--bordo); }
 .errore { color: var(--errore); }
+.menu-azioni {display: flex; gap: .6rem; margin-left: auto; }
+
 
 /*login*/
 .schermata-login {
@@ -61,3 +63,4 @@ button:disabled { opacity: .55; cursor: default; }
     background: var(--scheda);
     border-radius: .8rem;
 }
+

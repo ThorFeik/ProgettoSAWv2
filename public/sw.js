@@ -1,4 +1,4 @@
-const nomeCache = "gestionale-offline-v2";
+const nomeCache = "gestionale-offline-v8";
 
 self.addEventListener("install", evento => {
     console.log('Installing....')
