@@ -16,7 +16,7 @@ self.addEventListener("fetch", evento => {
 });
 
 self.addEventListener("push", evento => {
-    const messaggio = evento.data?.text() || "Notifica di prova del gestionale.";
+    const messaggio = evento.data?.text() || "Notifica di prova del gestionale, ciao!.";
     evento.waitUntil(
         self.registration.showNotification("Studio Dentistico", { body: messaggio })
     );

@@ -2,8 +2,13 @@
 
 Gestionale web per uno studio dentistico, sviluppato per l’esame di Sviluppo di Applicazioni Web (SAW). L’app è realizzata con React e Vite, usa Firebase Authentication per il login e Cloud Firestore per salvare pazienti e appuntamenti.
 
-**Una versione online è disponibile a:** https://sawprogettov2.web.app/
+**Versione online:** https://sawprogettov2.web.app/
 
+Le creadenziali di prova sono:
+
+**email**: prova@prova.com
+**passowrd**: prova1234
+ 
 ## Funzionalità
 
 - Accesso con email e password.
@@ -24,26 +29,19 @@ Gestionale web per uno studio dentistico, sviluppato per l’esame di Sviluppo d
 ## Prova dell’agenda offline
 
 1. Aprire l’app online, accedere e attendere il caricamento di pazienti e appuntamenti.
-2. Per una prova da desktop, attivare **Offline** in **DevTools → Application → Service Workers** e ricaricare la home.
-3. Selezionare un giorno con appuntamenti. La pagina mostrerà l’orario, il nome e il cognome del paziente e la data dell’ultimo aggiornamento.
+2. Per una prova da desktop, spuntare il quadratino **Offline** in **DevTools → Application → Service Workers** e ricaricare la home.
+3. In modalità offline la pagina mostrerà un elenco in sola lettura degli appuntamenti.
 
 ## Prova delle notifiche push
 
-Per l’invio di prova aggiungere al `.env` la coppia di chiavi VAPID usata per la demo e un indirizzo di contatto:
-
-```
-VITE_VAPID_PUBLIC_KEY=
-VAPID_PRIVATE_KEY=
-VAPID_SUBJECT=mailto:indirizzo@example.com
-```
-
-Se si configura una nuova coppia per la prima volta, eseguire `npm exec -- web-push generate-vapid-keys` e riavviare Vite dopo aver salvato il `.env`. Per provare un sito già pubblicato, usare la coppia corrispondente alla chiave pubblica con cui è stata compilata quella versione.
+Il file `.env` contiene già le chiavi generate VAPID per inviare le notifiche e questa procedura funziona anche per telefono 
 
 1. Aprire l’app, accedere e cliccare **Attiva notifiche** nel browser che deve ricevere la notifica.
-2. Salvare `iscrizione-push.json` nella cartella principale.
-3. Eseguire:
+2. Salvare il file `iscrizione-push.json` nella cartella principale.
+3. Se si vuole attivare le notifiche sul cellulare bisognerà spostare il file dal telefono al pc
+4. Eseguire il comando:
 
 ```bash
 node --env-file=.env invia-push.cjs
 ```
-Arriverà una notifica nel browser associato all'iscrizione, anche con la finestra chiusa .
+Arriverà una notifica nel browser associato all'iscrizione.
